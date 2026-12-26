@@ -38,67 +38,29 @@ MyTissue/
 └── README.md
 ```
 
-## 3. Conteneurisation avec Docker Compose (recommandé)
+## 3. Démarrage de l'application
 
 ### Prérequis
 
 - [Docker](https://docs.docker.com/get-docker/) et Docker Compose v2+
-- (Optionnel) Application **Expo Go** sur Android/iOS pour tester sur téléphone physique (même réseau Wi-Fi que votre machine)
+- L'application **Expo Go** installée sur votre téléphone (Android ou iOS), connecté au **même réseau Wi-Fi** que votre PC
 
-### Démarrage rapide en une commande
+### Lancer avec `start.sh`
 
-Le script `start.sh` détecte automatiquement votre IP locale pour Expo Go et lance la stack Docker :
+Exécutez simplement le script à la racine du projet :
 
 ```bash
 ./start.sh
 ```
 
-Vous pouvez aussi utiliser `make up`, `make down` ou `make logs` (ou `docker compose up` sans `--build` lors des lancements suivants).
+Le script détecte automatiquement votre IP locale, configure l'URL de l'API et démarre les conteneurs Docker (`backend` et `mobile`).
 
-### Configuration manuelle pour téléphone physique (LAN)
+### Ouvrir sur votre téléphone (Expo Go)
 
-Sur un téléphone, `localhost` désigne le téléphone lui-même. Pour que l'application mobile joigne le backend et que Expo Go charge le bundle depuis votre PC :
+1. Ouvrez **Expo Go** sur votre téléphone.
+2. **Scannez le QR code** affiché dans le terminal *(ou choisissez **Enter URL manually** et saisissez l'URL `exp://<IP_LOCALE>:8081` affichée par `./start.sh`)*.
 
-```bash
-cp .env.example .env
-```
-
-Modifiez `.env` avec l'adresse IP locale de votre machine (trouvable via `hostname -I` sur Linux ou `ipconfig` sur Windows) :
-
-```env
-EXPO_PUBLIC_API_URL=http://192.168.1.10:8000
-HOST_IP=192.168.1.10
-```
-
-> Vous pouvez également modifier l'URL de l'API directement dans l'application mobile via le bouton **API** en haut à droite de l'écran.
-
-### Démarrage des services
-
-```bash
-docker compose up --build
-```
-
-Services exposés :
-- **Backend FastAPI** : `http://localhost:8000` (documentation interactive Swagger : `http://localhost:8000/docs`, santé : `http://localhost:8000/health`)
-- **Serveur Metro / Expo** : ports `8081`, `19000`, `19001`, `19002`
-
-Pour afficher les logs Expo (et le QR code pour Expo Go) :
-
-```bash
-docker compose logs -f mobile
-```
-
-Pour arrêter les conteneurs (les commandes SQLite restent conservées dans le volume Docker `backend_data`) :
-
-```bash
-docker compose down
-```
-
-Pour supprimer aussi les données persistées :
-
-```bash
-docker compose down -v
-```
+> Pour arrêter les conteneurs : `docker compose down` (les commandes SQLite restent conservées dans le volume `backend_data`).
 
 ## 4. Test rapide de l'API
 
@@ -130,35 +92,7 @@ Réponse attendue : `"rouleaux": 262`, `"perte_totale_cm": 4635`, `"optimal_prou
 | `DELETE` | `/commandes/{id}` | Supprime une ligne de commande |
 | `POST` | `/optimiser` | Calcule le plan de découpe optimal global |
 
-## 5. Lancement en local sans Docker
-
-### Backend
-
-```bash
-cd backend
-python3 -m venv .venv
-source .venv/bin/activate   # Windows : .venv\Scripts\activate
-pip install -r requirements.txt
-uvicorn main:app --reload --host 0.0.0.0 --port 8000
-```
-
-Exécuter les tests unitaires :
-
-```bash
-python -m unittest -v test_solver.py
-```
-
-### Application mobile
-
-```bash
-cd mobile
-npm install
-EXPO_PUBLIC_API_URL=http://<IP_LOCALE>:8000 npx expo start
-```
-
-Scannez le QR code affiché avec **Expo Go** (Android) ou l'appareil photo (iOS).
-
-## 6. Limites connues et améliorations
+## 5. Limites connues et améliorations
 
 - **Explosion combinatoire** : avec un grand nombre de petites largeurs distinctes, le nombre de schémas de coupe maximaux croît rapidement ; une approche par **génération de colonnes** (Gilmore-Gomory) permettrait de passer à l'échelle.
 - **Temps limite** : le solveur MILP est borné à `30 s` (`optimal_prouve: false` si la limite est atteinte).
