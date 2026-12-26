@@ -16,15 +16,6 @@ import {
 
 const DEFAULT_API = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:8000';
 const MOTHER_WIDTH_CM = 300;
-const PDF_SAMPLE_CLIENT = {
-  nom: 'Client A',
-  lignes: [
-    { largeur: 120, quantite: 200 },
-    { largeur: 90, quantite: 220 },
-    { largeur: 85, quantite: 177 },
-    { largeur: 80, quantite: 189 },
-  ],
-};
 
 const SEGMENT_COLORS = ['#2563eb', '#0d9488', '#d97706', '#7c3aed', '#db2777', '#059669'];
 
@@ -186,19 +177,6 @@ export default function App() {
     }
   }, [appel, charger, largeur, nom, quantite]);
 
-  const chargerExemplePdf = useCallback(async () => {
-    try {
-      await appel('/clients', {
-        method: 'POST',
-        body: JSON.stringify(PDF_SAMPLE_CLIENT),
-      });
-      setRes(null);
-      await charger();
-    } catch (e) {
-      Alert.alert('Erreur', e.message);
-    }
-  }, [appel, charger]);
-
   const supprimer = useCallback(
     async (id) => {
       try {
@@ -306,13 +284,6 @@ export default function App() {
           >
             <Text style={styles.primaryBtnText}>Ajouter la ligne</Text>
           </Pressable>
-
-          <Pressable
-            onPress={chargerExemplePdf}
-            style={({ pressed }) => [styles.ghostBtn, pressed && styles.pressed]}
-          >
-            <Text style={styles.ghostBtnText}>Charger l'exemple du PDF (Client A)</Text>
-          </Pressable>
         </View>
 
         <View style={styles.listHeaderRow}>
@@ -321,7 +292,7 @@ export default function App() {
         </View>
       </View>
     ),
-    [apiUrl, charger, chargerExemplePdf, commandes.length, largeur, loading, nom, quantite, showApiConfig, ajouter]
+    [apiUrl, charger, commandes.length, largeur, loading, nom, quantite, showApiConfig, ajouter]
   );
 
   const renderFooter = useMemo(
@@ -390,7 +361,7 @@ export default function App() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor="#f8fafc" />
+      <StatusBar barStyle="dark-content" backgroundColor="#f8fafc" translucent={false} />
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -404,7 +375,7 @@ export default function App() {
           ListEmptyComponent={
             <View style={styles.emptyBox}>
               <Text style={styles.emptyText}>
-                Aucune commande enregistrée. Ajoutez une ligne ou chargez l'exemple du PDF.
+                Aucune commande enregistrée. Ajoutez une ligne ci-dessus.
               </Text>
             </View>
           }
@@ -438,13 +409,14 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: '#f8fafc',
+    paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight ?? 32) : 0,
   },
   flex: {
     flex: 1,
   },
   listContent: {
     paddingHorizontal: 16,
-    paddingTop: Platform.OS === 'android' ? 16 : 8,
+    paddingTop: 12,
     paddingBottom: 40,
   },
   header: {
