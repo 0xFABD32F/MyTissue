@@ -2,6 +2,12 @@
 
 Application MVP mobile (**React Native / Expo**) et API (**FastAPI / SciPy HiGHS**) permettant de gérer les commandes clients et de calculer un plan de découpe optimal minimisant le nombre de rouleaux mères utilisés (et donc la perte de tissu).
 
+## Aperçu de l'application
+
+| 1. Saisie et liste des commandes | 2. Plan de découpe optimal |
+| :---: | :---: |
+| <img src="docs/screenshots/1-commandes.jpg" alt="Saisie et liste des commandes" width="280" /> | <img src="docs/screenshots/2-plan-optimal.jpg" alt="Plan de découpe optimal" width="280" /> |
+
 ## 1. Problème et modèle mathématique
 
 Une entreprise textile fabrique des rouleaux mères de **300 cm** de largeur (longueur fixe de 250 m). Les commandes clients portent sur différentes largeurs de rouleaux à découper dans cette laize de 300 cm.
