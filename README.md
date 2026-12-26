@@ -39,7 +39,17 @@ MyTissue/
 - [Docker](https://docs.docker.com/get-docker/) et Docker Compose v2+
 - (Optionnel) Application **Expo Go** sur Android/iOS pour tester sur téléphone physique (même réseau Wi-Fi que votre machine)
 
-### Configuration pour téléphone physique (LAN)
+### Démarrage rapide en une commande
+
+Le script `start.sh` détecte automatiquement votre IP locale pour Expo Go et lance la stack Docker :
+
+```bash
+./start.sh
+```
+
+Vous pouvez aussi utiliser `make up`, `make down` ou `make logs` (ou `docker compose up` sans `--build` lors des lancements suivants).
+
+### Configuration manuelle pour téléphone physique (LAN)
 
 Sur un téléphone, `localhost` désigne le téléphone lui-même. Pour que l'application mobile joigne le backend et que Expo Go charge le bundle depuis votre PC :
 
